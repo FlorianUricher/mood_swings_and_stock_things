@@ -30,16 +30,16 @@ Does the emotional tone of Elon Musk's posts on X help predict Tesla's stock ret
 
 ## Motivation
 
-Existing research on Musk's tweets and Tesla's share price provides mixed results. Most studies look at single announcements, selected tweet categories, or short event windows. Many also reduce emotion to a single positive-negative score and rely on descriptive statistics or event-study tests. This project tries to address these gaps by:
+Existing research on Musk's tweets and Tesla's share price provides mixed results; see [[1](#references), [2](#references), [3](#references), [10](#references), [11](#references), [12](#references), [13](#references), [14](#references), [15](#references), [16](#references)]. Most studies look at single announcements, selected tweet categories, or short event windows. Many also reduce emotion to a single positive-negative score and rely on descriptive statistics or event-study tests. This project tries to address these gaps by:
 
 - pooling posts into daily and weekly blocks (over the complete joint history) instead of analysing single posts,
-- using six basic emotions instead of one polarity score,
+- using six basic emotions following [[4](#references)] instead of one polarity score,
 - testing predictive content with a Granger-type regression instead of event windows,
 - separating Tesla-related from non-Tesla-related posts.
 
 ## Approach
 
-Mood is treated as a prolonged emotional state (Ekman, 1994, definition of mood, which lasts for days), not as a direct measure of Musk's inner state. Pooling dampens impulsive, event-specific reactions. The estimated probabilities are therefore read as proxies for the emotional impression that Musk's readership may form over a day or a week.
+Mood is treated as a prolonged emotional state following Ekman's definition of mood, which lasts for days [[5](#references)], not as a direct measure of Musk's inner state. Pooling dampens impulsive, event-specific reactions. The estimated probabilities are therefore read as proxies for the emotional impression that Musk's readership may form over a day or a week.
 
 ## Data
 
@@ -61,7 +61,7 @@ Sample period: the joint history of Tesla and Musk's X activity. [Jun 29, 2010 -
 4. **Aggregation.**
    - *Daily blocks:* 9:00 pm EST to 8:59 pm EST the following day. Friday and the weekend form one block.
    - *Weekly blocks:* Monday 9:00 pm EST to the next Monday 8:59 pm EST.
-5. **Emotion classification.** Apply `emotion-english-distilroberta-base` (Hartmann, 2022) to each block, separately for each pile and for both frequencies. This yields probabilities for anger, disgust, fear, happiness, sadness, and surprise.
+5. **Emotion classification.** Apply `emotion-english-distilroberta-base` [[8](#references)] to each block, separately for each pile and for both frequencies. This yields probabilities for anger, disgust, fear, happiness, sadness, and surprise.
 6. **Activity controls.** From likes and tweet counts, build log(1 + number of tweets), a zero-tweet dummy, the maximum number of likes, and the standard deviation of likes, for each block.
 7. **Target variable.** Tesla abnormal return: the residual from regressing Tesla's excess log return on the S&P 500's excess log return. Excess returns are the log return minus the daily effective federal funds rate. The market beta is estimated on a rolling window of one year (about 252 trading days).
 
@@ -82,7 +82,7 @@ We regress Tesla's daily abnormal return on:
 
 **Note.** In the model specification with mood probabilities based on weekly blocks, these mood probabilities apply to every trading day in the following week (=> no overlapping windows). 
 
-**Test.** Granger-style Wald test of whether all mood lags are jointly zero, using autocorrelation-robust (HAC) standard errors. This is done separately for Tesla-related and non-Tesla-related moods, and for both the daily and weekly block models as a robustness check.
+**Test.** Granger-style Wald test of whether all mood lags are jointly zero, using autocorrelation-robust (HAC) standard errors; see [[6](#references), [7](#references)]. This is done separately for Tesla-related and non-Tesla-related moods, and for both the daily and weekly block models as a robustness check.
 
 **Potential robustness check.** Instead of mood probabilities use the pre-softmax scores (logits) of the `emotion-english-distilroberta-base` model.
 
@@ -119,3 +119,69 @@ Caveats to be discussed: Granger causality tests predictive content, not causati
 ## Decision Log
 
 - [Fri 18, 2026] Initial project concept and planned workflow are set up.
+
+
+## References
+
+\[1\] Bhadamkar, A., and Bhattacharya, S. (2022). Tesla Inc. stock
+prediction using sentiment analysis. *AABFJ*, 16, 52--66.
+
+\[2\] Cunha, A. M., Lobão, J., and Pinto Alves, J. B. (2025). Social
+media, market regulation and CEO influence: Lessons for market
+efficiency. *Corvinus Journal of Sociology and Social Policy*, 16,
+3--27.
+
+\[3\] Dam, J. G. (2023). *CEO's tweets and firm stock returns: A case
+study of Elon Musk and Tesla*. Bachelor's thesis, Georgia Southern
+University.
+
+\[4\] Ekman, P. (1992). An argument for basic emotions. *Cognition and
+Emotion*, 6(3--4), 169--200.
+
+\[5\] Ekman, P. (1994). Moods, emotions, and traits. In P. Ekman and R.
+J. Davidson (Eds.), *The Nature of Emotion: Fundamental Questions*
+(pp. 56--58). Oxford University Press.
+
+\[6\] Granger, C. W. J. (1969). Investigating causal relations by
+econometric models and cross-spectral methods. *Econometrica*, 37,
+424--438.
+
+\[7\] Hamilton, J. D. (1994). *Time Series Analysis*. Princeton
+University Press.
+
+\[8\] Hartmann, J. (2022). *Emotion English DistilRoBERTa-base*. Hugging
+Face model repository:
+https://huggingface.co/j-hartmann/emotion-english-distilroberta-base/
+
+\[9\] Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy,
+O., Lewis, M., Zettlemoyer, L., and Stoyanov, V. (2019). RoBERTa: A
+robustly optimized BERT pretraining approach. arXiv:1907.11692.
+
+\[10\] Metta, S., Madhavan, N., and Narayanan, K. K. (2022). Power of
+280: Measuring the impact of Elon Musk's tweets on the stock market.
+*Ushus-Journal of Business Management*, 21, 17--43.
+
+\[11\] Rachek, A. (2023). *X and Tesla: The effect of Elon Musk's posts
+on Tesla's stock price*. Bachelor's thesis, Gabelli School of Business.
+
+\[12\] Roška, V., and Špoljarić, M. (2024). Musk's tweet effect on
+Bitcoin and Tesla prices. *E4E -- Education for Entrepreneurship*, 14,
+1--10.
+
+\[13\] Sanh, V., Debut, L., Chaumond, J., and Wolf, T. (2019).
+DistilBERT, a distilled version of BERT: Smaller, faster, cheaper and
+lighter. arXiv:1910.01108.
+
+\[14\] Strauss, N., and Smith, C. H. (2019). Buying on rumors: How
+financial news flows affect the share price of Tesla. *Corporate
+Communications: An International Journal*, 24, 593--607.
+
+\[15\] Šević, J. S., Stakić, N., and Stakić, A. J. (2023). Impact of
+Twitter on stock market performance: Evidence from Elon Musk and Tesla.
+In *Proceedings of the 1st International Conference on Innovation in
+Information Technology and Business (ICIITB 2022)* (pp. 47--52).
+Atlantis Press.
+
+\[16\] Weij, L. (2023). *Spillover effects of Elon Musk his tweets on
+cryptocurrencies and Tesla on the price level of Tesla*. Bachelor's
+thesis, Erasmus University Rotterdam.
