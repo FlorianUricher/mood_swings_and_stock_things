@@ -6,6 +6,8 @@
 
 Student project for the Data Literacy course. Final deliverable: a 4-page report.
 
+**Repository.** https://github.com/FlorianUricher/mood_swings_and_stock_things
+
 ---
 
 ## Table of Contents
